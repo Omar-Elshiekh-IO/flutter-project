@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "385448030962",
+    "project_id": "bookingapp-80995",
+    "storage_bucket": "bookingapp-80995.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:385448030962:android:cd8744659c384eac26966b",
+        "android_client_info": {
+          "package_name": "com.example.flutter_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBllGNypo9JE5ApyNsOb12Ua7q1v0xigm4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

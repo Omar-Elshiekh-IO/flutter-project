@@ -11,7 +11,7 @@ class Home extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 244, 241, 241),
       body: SingleChildScrollView(
-        child: Container(
+        child: SizedBox(
           child: Column(
             children: [
               SizedBox(
@@ -121,7 +121,7 @@ class Home extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 20.0),
-              Container(
+              SizedBox(
                 height: 330,
                 child: ListView(
                   scrollDirection: Axis.horizontal,

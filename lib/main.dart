@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/pages/home.dart';
+import 'package:flutter_project/pages/detalis_page.dart';
+import 'package:flutter_project/pages/login.dart';
+import 'package:flutter_project/pages/signup.dart';
 
 void main() {
   runApp(const MyApp());
@@ -32,7 +34,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home:Home()
+      home: Login()
     );
   }
 }
