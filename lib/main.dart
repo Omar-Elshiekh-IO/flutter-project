@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'package:flutter_project/pages/detalis_page.dart';
-import 'package:flutter_project/pages/login.dart';
 import 'package:flutter_project/pages/signup.dart';
 
 void main() async {
@@ -20,7 +18,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
+      theme: ThemeData( 
         // This is the theme of your application.
         //
         // TRY THIS: Try running your application with "flutter run". You'll see

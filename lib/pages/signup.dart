@@ -18,9 +18,9 @@ class _SignupState extends State<Signup> {
   String password = "";
   String name = "";
 
-  TextEditingController namecontroller = new TextEditingController();
-  TextEditingController mailcontroller = new TextEditingController();
-  TextEditingController passwordcontroller = new TextEditingController();
+  TextEditingController namecontroller = TextEditingController();
+  TextEditingController mailcontroller = TextEditingController();
+  TextEditingController passwordcontroller = TextEditingController();
   // Registration Functionality can be added here (Ali Elden)
 
   Future<void> registration() async {

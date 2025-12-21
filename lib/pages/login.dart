@@ -15,9 +15,9 @@ class _LoginState extends State<Login> {
   String password = "";
   String name = "";
 
-  TextEditingController namecontroller = new TextEditingController();
-  TextEditingController mailcontroller = new TextEditingController();
-  TextEditingController passwordcontroller = new TextEditingController();
+  TextEditingController namecontroller = TextEditingController();
+  TextEditingController mailcontroller = TextEditingController();
+  TextEditingController passwordcontroller = TextEditingController();
 
   Future<void> userLogin() async {
     try {
