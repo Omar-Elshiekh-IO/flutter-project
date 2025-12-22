@@ -3,6 +3,8 @@ import 'package:flutter_project/pages/home.dart';
 import 'package:flutter_project/pages/login.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_project/helpers/sharedpreference_helper.dart';
+import 'package:flutter_project/pages/profile.dart';
+import 'package:flutter_project/pages/search.dart';
 
 class Bottomnav extends StatefulWidget {
   const Bottomnav({super.key});
@@ -17,10 +19,10 @@ class _BottomnavState extends State<Bottomnav> {
   
   final List<Widget> _widgetOptions = [
     const Home(),
-    //const SearchPage(),
-    //const ProfilePage(),
-    Text('Search Page', style: TextStyle(fontSize: 24)),
-    Text('Profile Page', style: TextStyle(fontSize: 24)),
+    const HotelSearchPage(),
+    const ProfilePage(),
+    // Text('Search Page', style: TextStyle(fontSize: 24)),
+    // Text('Profile Page', style: TextStyle(fontSize: 24)),
   ];
 
   void _onItemTapped(int index) {

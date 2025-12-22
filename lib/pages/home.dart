@@ -38,7 +38,6 @@ class _HomeState extends State<Home> {
                         fit: BoxFit.cover,
                       ),
                     ),
-
                     Container(
                       width: size.width,
                       height: 320,
@@ -61,58 +60,10 @@ class _HomeState extends State<Home> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.location_on,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                "Egypt, Cairo",
-                                style: AppWidget.whitetextstyle(18),
-                              ),
-                              const Spacer(),
-                            ],
-                          ),
-
-                          const SizedBox(height: 24),
-
-                          Text(
-                            "Discover\nThe Beauty\nOf Egypt",
-                            style: AppWidget.whitetextstyle(26),
-                          ),
-
                           const Spacer(),
-
-                          Material(
-                            elevation: 8,
-                            borderRadius: BorderRadius.circular(30),
-                            child: TextField(
-                              cursorColor: Colors.grey[800],
-                              style: const TextStyle(
-                                color: Colors.black87,
-                                fontSize: 16,
-                              ),
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                                prefixIcon: const Icon(Icons.search),
-                                hintText: "Search places...",
-                                hintStyle: TextStyle(
-                                  color: Colors.grey[500],
-                                  fontSize: 16,
-                                ),
-                                filled: true,
-                                fillColor: Colors.white,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(30),
-                                  borderSide: BorderSide.none,
-                                ),
-                              ),
-                            ),
+                          Text(
+                            "Discover Your Favorite Hotel",
+                            style: AppWidget.whitetextstyle(26),
                           ),
                         ],
                       ),
@@ -120,7 +71,7 @@ class _HomeState extends State<Home> {
                   ],
                 ),
               ),
-              SizedBox(height: 20.0),
+              const SizedBox(height: 20.0),
               Padding(
                 padding: const EdgeInsets.only(left: 20.0),
                 child: Text(
@@ -128,7 +79,7 @@ class _HomeState extends State<Home> {
                   style: AppWidget.headlinetextstyle(22.0),
                 ),
               ),
-              SizedBox(height: 20.0),
+              const SizedBox(height: 20.0),
               SizedBox(
                 height: 330,
                 child: StreamBuilder<QuerySnapshot>(
@@ -179,18 +130,20 @@ class _HomeState extends State<Home> {
                       ),
                     ];
 
-                    // Add dynamic hotels from database
+                    // Add dynamic hotels from Firestore
                     if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
                       for (var doc in snapshot.data!.docs) {
                         try {
-                          Map<String, dynamic>? hotelData = doc.data() as Map<String, dynamic>?;
+                          Map<String, dynamic>? hotelData =
+                              doc.data() as Map<String, dynamic>?;
                           if (hotelData != null) {
                             hotelCards.add(
                               _buildHotelCard(
                                 context,
                                 hotelData['HotelName']?.toString() ?? 'Hotel',
                                 hotelData['HotelCharges']?.toString() ?? '\$0',
-                                hotelData['HotelAddress']?.toString() ?? 'Address not available',
+                                hotelData['HotelAddress']?.toString() ??
+                                    'Address not available',
                                 hotelData['Image']?.toString() ?? '',
                                 isAsset: false,
                                 wifi: hotelData['WiFi']?.toString() ?? '',
@@ -202,7 +155,6 @@ class _HomeState extends State<Home> {
                             );
                           }
                         } catch (e) {
-                          // Skip invalid hotel data
                           continue;
                         }
                       }
@@ -215,222 +167,11 @@ class _HomeState extends State<Home> {
                   },
                 ),
               ),
-              SizedBox(height: 20.0),
-              Padding(
-                padding: const EdgeInsets.only(left: 20.0),
-                child: Text(
-                  "Discover new places",
-                  style: AppWidget.headlinetextstyle(22.0),
-                ),
-              ),
-              SizedBox(height: 20.0),
-              Container(
-                margin: EdgeInsets.only(left: 20.0),
-                height: 280,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    Container(
-                      margin: EdgeInsets.only(bottom: 5.0),
-                      child: Material(
-                        elevation: 2.0,
-                        borderRadius: BorderRadius.circular(30.0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30.0),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(30),
-                                child: Image.asset(
-                                  "images/Prague.jpg",
-                                  height: 200,
-                                  width: 180,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              SizedBox(height: 10.0),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: Text(
-                                  "Prague",
-                                  style: AppWidget.headlinetextstyle(20.0),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.hotel, color: Colors.blue),
-                                    SizedBox(width: 5.0),
-                                    Text(
-                                      "10 Hotels",
-                                      style: AppWidget.normaltextstyle(18.0),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      margin: EdgeInsets.only(left: 20.0, bottom: 5.0),
-                      child: Material(
-                        elevation: 2.0,
-                        borderRadius: BorderRadius.circular(30.0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30.0),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(30),
-                                child: Image.asset(
-                                  "images/architecture.jpg",
-                                  height: 200,
-                                  width: 180,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              SizedBox(height: 10.0),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: Text(
-                                  "Italy",
-                                  style: AppWidget.headlinetextstyle(20.0),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.hotel, color: Colors.blue),
-                                    SizedBox(width: 5.0),
-                                    Text(
-                                      "8 Hotels",
-                                      style: AppWidget.normaltextstyle(18.0),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      margin: EdgeInsets.only(left: 20.0),
-                      child: Material(
-                        elevation: 2.0,
-                        borderRadius: BorderRadius.circular(30.0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30.0),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(30),
-                                child: Image.asset(
-                                  "images/prague-2.jpg",
-                                  height: 200,
-                                  width: 180,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              SizedBox(height: 10.0),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: Text(
-                                  "Germany",
-                                  style: AppWidget.headlinetextstyle(20.0),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.hotel, color: Colors.blue),
-                                    SizedBox(width: 5.0),
-                                    Text(
-                                      "12 Hotels",
-                                      style: AppWidget.normaltextstyle(18.0),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      margin: EdgeInsets.only(left: 20.0),
-                      child: Material(
-                        elevation: 2.0,
-                        borderRadius: BorderRadius.circular(30.0),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30.0),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(30),
-                                child: Image.asset(
-                                  "images/transamerica-pyramid.jpg",
-                                  height: 200,
-                                  width: 180,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              SizedBox(height: 10.0),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: Text(
-                                  "Egypt",
-                                  style: AppWidget.headlinetextstyle(20.0),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 20.0),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.hotel, color: Colors.blue),
-                                    SizedBox(width: 5.0),
-                                    Text(
-                                      "6 Hotels",
-                                      style: AppWidget.normaltextstyle(18.0),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 50.0),
+              const SizedBox(height: 50.0),
             ],
           ),
         ),
       ),
-      // From 0 => 56 minutes in the video Coded by Abdelrahman Yasser
     );
   }
 
@@ -439,16 +180,16 @@ class _HomeState extends State<Home> {
     String hotelName,
     String price,
     String location,
-    String imagePath,
-    {required bool isAsset,
+    String imagePath, {
+    required bool isAsset,
     String wifi = '',
     String tv = '',
     String kitchen = '',
     String bathroom = '',
-    String desc = ''}
-  ) {
+    String desc = '',
+  }) {
     final cardWidth = MediaQuery.of(context).size.width / 1.5;
-    
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -489,48 +230,20 @@ class _HomeState extends State<Home> {
                     width: cardWidth,
                     height: 230,
                     child: isAsset
-                        ? Image.asset(
-                            imagePath,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: Colors.grey[300],
-                                child: const Icon(
-                                  Icons.hotel,
-                                  size: 50,
-                                  color: Colors.grey,
-                                ),
-                              );
-                            },
-                          )
-                        : imagePath.isNotEmpty
+                        ? Image.asset(imagePath, fit: BoxFit.cover)
+                        : (imagePath.isNotEmpty
                             ? Image.network(
                                 imagePath,
                                 fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    color: Colors.grey[300],
-                                    child: const Icon(
-                                      Icons.hotel,
-                                      size: 50,
-                                      color: Colors.grey,
-                                    ),
-                                  );
-                                },
-                                loadingBuilder: (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return Container(
-                                    color: Colors.grey[200],
-                                    child: Center(
-                                      child: CircularProgressIndicator(
-                                        value: loadingProgress.expectedTotalBytes != null
-                                            ? loadingProgress.cumulativeBytesLoaded /
-                                                loadingProgress.expectedTotalBytes!
-                                            : null,
-                                      ),
-                                    ),
-                                  );
-                                },
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Container(
+                                  color: Colors.grey[300],
+                                  child: const Icon(
+                                    Icons.hotel,
+                                    size: 50,
+                                    color: Colors.grey,
+                                  ),
+                                ),
                               )
                             : Container(
                                 color: Colors.grey[300],
@@ -539,25 +252,24 @@ class _HomeState extends State<Home> {
                                   size: 50,
                                   color: Colors.grey,
                                 ),
-                              ),
+                              )),
                   ),
                 ),
                 const SizedBox(height: 10.0),
                 Padding(
-                  padding: const EdgeInsets.only(left: 20.0, right: 20.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Row(
                     children: [
                       Expanded(
                         child: Text(
-                          hotelName.isNotEmpty ? hotelName : 'Hotel',
+                          hotelName,
                           style: AppWidget.headlinetextstyle(22.0),
                           overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
                         ),
                       ),
                       const SizedBox(width: 10.0),
                       Text(
-                        price.isNotEmpty ? price : '\$0',
+                        price,
                         style: AppWidget.headlinetextstyle(25.0),
                       ),
                     ],
@@ -565,21 +277,16 @@ class _HomeState extends State<Home> {
                 ),
                 const SizedBox(height: 5.0),
                 Padding(
-                  padding: const EdgeInsets.only(left: 20.0, right: 20.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.location_on,
-                        color: Colors.blue,
-                        size: 30.0,
-                      ),
+                      const Icon(Icons.location_on, color: Colors.blue, size: 30),
                       const SizedBox(width: 5.0),
                       Expanded(
                         child: Text(
-                          location.isNotEmpty ? location : 'Address not available',
+                          location,
                           style: AppWidget.normaltextstyle(18.0),
                           overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
                         ),
                       ),
                     ],
@@ -594,4 +301,3 @@ class _HomeState extends State<Home> {
     );
   }
 }
-

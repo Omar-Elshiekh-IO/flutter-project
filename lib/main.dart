@@ -6,6 +6,7 @@ import 'package:flutter_project/hotelowner/owner_home.dart';
 import 'package:flutter_project/pages/home.dart';
 import 'package:flutter_project/pages/index.dart';
 import 'package:flutter_project/pages/login.dart';
+import 'package:flutter_project/pages/profile.dart';
 import 'firebase_options.dart';
 import 'package:flutter_project/pages/signup.dart';
 
