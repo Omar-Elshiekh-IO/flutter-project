@@ -1,5 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_project/hotelowner/hotel_detail.dart';
+import 'package:flutter_project/hotelowner/owner_home.dart';
+import 'package:flutter_project/pages/home.dart';
+import 'package:flutter_project/pages/index.dart';
+import 'package:flutter_project/pages/login.dart';
 import 'firebase_options.dart';
 import 'package:flutter_project/pages/signup.dart';
 
@@ -34,9 +40,12 @@ class MyApp extends StatelessWidget {
         //
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: Signup(),
+      //home: HotelDetail(),
+      //home: Home(),
+      //home:Login(),
+      home:WelcomePage(),
     );
   }
 }
@@ -108,7 +117,7 @@ class _MyHomePageState extends State<MyHomePage> {
           // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
           // action in the IDE, or press "p" in the console), to see the
           // wireframe for each widget.
-          mainAxisAlignment: .center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text('You have pushed the button this many times:'),
             Text(

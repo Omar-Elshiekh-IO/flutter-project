@@ -56,7 +56,7 @@ class _SignupState extends State<Signup> {
           ),
         );
 
-        Navigator.push(
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const Bottomnav()),
         );

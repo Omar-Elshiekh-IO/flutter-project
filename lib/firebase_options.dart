@@ -36,53 +36,53 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'YOUR_WEB_API_KEY',
-    appId: 'YOUR_WEB_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    authDomain: 'YOUR_AUTH_DOMAIN',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyBllGNypo9JE5ApyNsOb12Ua7q1v0xigm4',
+    appId: '1:385448030962:web:YOUR_WEB_APP_ID',
+    messagingSenderId: '385448030962',
+    projectId: 'bookingapp-80995',
+    authDomain: 'bookingapp-80995.firebaseapp.com',
+    storageBucket: 'bookingapp-80995.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'YOUR_ANDROID_API_KEY',
-    appId: 'YOUR_ANDROID_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyBllGNypo9JE5ApyNsOb12Ua7q1v0xigm4',
+    appId: '1:385448030962:android:cd8744659c384eac26966b',
+    messagingSenderId: '385448030962',
+    projectId: 'bookingapp-80995',
+    storageBucket: 'bookingapp-80995.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'YOUR_IOS_API_KEY',
-    appId: 'YOUR_IOS_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyD23EfT6tyM1z13X5-Z-tN7c_EEU4mRmM8',
+    appId: '1:385448030962:ios:c6ad28582edf085b26966b',
+    messagingSenderId: '385448030962',
+    projectId: 'bookingapp-80995',
+    storageBucket: 'bookingapp-80995.firebasestorage.app',
     iosBundleId: 'com.example.flutterProject',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'YOUR_MACOS_API_KEY',
-    appId: 'YOUR_MACOS_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyD23EfT6tyM1z13X5-Z-tN7c_EEU4mRmM8',
+    appId: '1:385448030962:ios:c6ad28582edf085b26966b',
+    messagingSenderId: '385448030962',
+    projectId: 'bookingapp-80995',
+    storageBucket: 'bookingapp-80995.firebasestorage.app',
     iosBundleId: 'com.example.flutterProject',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'YOUR_WINDOWS_API_KEY',
-    appId: 'YOUR_WINDOWS_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyBllGNypo9JE5ApyNsOb12Ua7q1v0xigm4',
+    appId: '1:385448030962:android:cd8744659c384eac26966b',
+    messagingSenderId: '385448030962',
+    projectId: 'bookingapp-80995',
+    storageBucket: 'bookingapp-80995.firebasestorage.app',
   );
 
   static const FirebaseOptions linux = FirebaseOptions(
-    apiKey: 'YOUR_LINUX_API_KEY',
-    appId: 'YOUR_LINUX_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyBllGNypo9JE5ApyNsOb12Ua7q1v0xigm4',
+    appId: '1:385448030962:android:cd8744659c384eac26966b',
+    messagingSenderId: '385448030962',
+    projectId: 'bookingapp-80995',
+    storageBucket: 'bookingapp-80995.firebasestorage.app',
   );
 }
