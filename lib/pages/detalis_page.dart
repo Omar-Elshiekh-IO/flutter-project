@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_project/services/widget_support.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_project/services/database.dart';
+import 'package:intl/intl.dart';
 
 class DetalisPage extends StatefulWidget {
   final String name;
@@ -11,8 +15,9 @@ class DetalisPage extends StatefulWidget {
   final String bathroom;
   final String desc;
   final String imageUrl;
-  
-  DetalisPage({
+
+  const DetalisPage({
+    super.key,
     required this.name,
     required this.address,
     required this.price,
@@ -31,7 +36,10 @@ class DetalisPage extends StatefulWidget {
 class _DetalisPageState extends State<DetalisPage> {
   DateTime? checkInDate;
   DateTime? checkOutDate;
-  final TextEditingController guestController = TextEditingController(text: "1");
+  final TextEditingController guestController = TextEditingController(
+    text: "1",
+  );
+  bool isBooking = false;
 
   @override
   void dispose() {
@@ -60,7 +68,9 @@ class _DetalisPageState extends State<DetalisPage> {
   Future<void> _selectCheckOutDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: checkOutDate ?? (checkInDate ?? DateTime.now().add(const Duration(days: 1))),
+      initialDate:
+          checkOutDate ??
+          (checkInDate ?? DateTime.now().add(const Duration(days: 1))),
       firstDate: checkInDate ?? DateTime.now().add(const Duration(days: 1)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
@@ -78,8 +88,18 @@ class _DetalisPageState extends State<DetalisPage> {
 
   String _getMonthName(int month) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return months[month - 1];
   }
@@ -94,8 +114,125 @@ class _DetalisPageState extends State<DetalisPage> {
   double _calculateTotalPrice() {
     final nights = _calculateNights();
     if (nights <= 0) return 0.0;
-    final pricePerNight = double.tryParse(widget.price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 20.0;
+    final pricePerNight =
+        double.tryParse(widget.price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 20.0;
     return nights * pricePerNight;
+  }
+
+  Future<void> _handleBooking() async {
+    if (checkInDate == null || checkOutDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please select dates"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (_calculateNights() <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Invalid date range"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() => isBooking = true);
+
+    try {
+      // 1. Get User ID & Balance
+      User? user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception("User not logged in");
+      }
+
+      // Find user doc similar to WalletPage logic
+      String userId = user.uid;
+      var query = await FirebaseFirestore.instance
+          .collection("users")
+          .where("Email", isEqualTo: user.email)
+          .get();
+      if (query.docs.isNotEmpty) {
+        userId = query.docs.first.id;
+      }
+
+      // Get fresh wallet balance
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection("users")
+          .doc(userId)
+          .get();
+      if (!userDoc.exists) throw Exception("User profile not found");
+
+      var userData = userDoc.data() as Map<String, dynamic>;
+      var balStr = userData['Wallet'] ?? userData['balance'] ?? "0";
+      double currentBalance = double.tryParse(balStr.toString()) ?? 0.0;
+      double totalCost = _calculateTotalPrice();
+
+      // 2. Check Balance
+      if (currentBalance < totalCost) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "Insufficient funds! Balance: \$${currentBalance.toStringAsFixed(2)}, Cost: \$${totalCost.toStringAsFixed(2)}",
+            ),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+        setState(() => isBooking = false);
+        return;
+      }
+
+      // 3. Deduct Balance & Save
+      double newBalance = currentBalance - totalCost;
+      await DatabaseMethods().updateAmount(userId, newBalance.toString());
+
+      // 4. Save Booking Record
+      Map<String, dynamic> bookingInfo = {
+        "hotel": widget.name,
+        "image": widget.imageUrl,
+        "total": totalCost.toStringAsFixed(2),
+        "nights": _calculateNights(),
+        "guests": guestController.text,
+        "checkIn": checkInDate,
+        "checkOut": checkOutDate,
+        "dates":
+            "${DateFormat('dd/MM').format(checkInDate!)} - ${DateFormat('dd/MM').format(checkOutDate!)}",
+        "timestamp": DateTime.now(),
+        "status": "Confirmed",
+      };
+      await DatabaseMethods().addBooking(userId, bookingInfo);
+
+      // 5. Add Transaction Record
+      Map<String, dynamic> transactionInfo = {
+        "amount": totalCost.toString(),
+        "type": "Debit",
+        "note": "Booked ${widget.name}",
+        "timestamp": DateTime.now(),
+        "formattedDate": DateFormat('dd MMM yyyy').format(DateTime.now()),
+      };
+      await DatabaseMethods().addTransaction(userId, transactionInfo);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Booking Successful!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pop(context); // Go back home
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => isBooking = false);
+    }
   }
 
   @override
@@ -105,7 +242,6 @@ class _DetalisPageState extends State<DetalisPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            
             Stack(
               children: [
                 SizedBox(
@@ -127,10 +263,7 @@ class _DetalisPageState extends State<DetalisPage> {
                               );
                             },
                           )
-                        : Image.asset(
-                            "images/hotel-1.jpg",
-                            fit: BoxFit.cover,
-                          ),
+                        : Image.asset("images/hotel-1.jpg", fit: BoxFit.cover),
                   ),
                 ),
                 Positioned(
@@ -147,33 +280,33 @@ class _DetalisPageState extends State<DetalisPage> {
                           color: Colors.black87,
                           borderRadius: BorderRadius.circular(50),
                         ),
-                        child: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
+                        child: const Icon(
+                          Icons.arrow_back,
+                          color: Colors.white,
+                          size: 24,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-
-            
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    widget.name,
-                    style: AppWidget.headlinetextstyle(22),
-                  ),
+                  Text(widget.name, style: AppWidget.headlinetextstyle(22)),
                   const SizedBox(height: 5),
-                  Text(
-                    widget.price,
-                    style: AppWidget.headlinetextstyle(20),
-                  ),
+                  Text(widget.price, style: AppWidget.headlinetextstyle(20)),
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(Icons.location_on, color: Colors.blue, size: 20),
+                      const Icon(
+                        Icons.location_on,
+                        color: Colors.blue,
+                        size: 20,
+                      ),
                       const SizedBox(width: 5),
                       Text(
                         widget.address,
@@ -184,88 +317,101 @@ class _DetalisPageState extends State<DetalisPage> {
                 ],
               ),
             ),
-
-            Divider(),
-
-            
+            const Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("What this place offers",
-                      style: AppWidget.headlinetextstyle(20)),
+                  Text(
+                    "What this place offers",
+                    style: AppWidget.headlinetextstyle(20),
+                  ),
                   const SizedBox(height: 15),
-
                   if (widget.wifi == "True")
                     const Row(
                       children: [
                         Icon(Icons.wifi, color: Colors.blue),
                         SizedBox(width: 10),
-                        Text("WiFi", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        Text(
+                          "WiFi",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   if (widget.wifi == "True") const SizedBox(height: 15),
-
                   if (widget.tv == "True")
                     const Row(
                       children: [
                         Icon(Icons.tv, color: Colors.blue),
                         SizedBox(width: 10),
-                        Text("TV", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        Text(
+                          "TV",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   if (widget.tv == "True") const SizedBox(height: 15),
-
                   if (widget.kitchen == "True")
                     const Row(
                       children: [
                         Icon(Icons.kitchen, color: Colors.blue),
                         SizedBox(width: 10),
-                        Text("Kitchen", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        Text(
+                          "Kitchen",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   if (widget.kitchen == "True") const SizedBox(height: 15),
-
                   if (widget.bathroom == "True")
                     const Row(
                       children: [
                         Icon(Icons.bathroom, color: Colors.blue),
                         SizedBox(width: 10),
-                        Text("Bathroom", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        Text(
+                          "Bathroom",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
-                  if (widget.bathroom == "True") const SizedBox(height: 15),
-
                   const SizedBox(height: 15),
                 ],
               ),
             ),
-
-            Divider(),
-
-            
+            const Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("About this place",
-                      style: AppWidget.headlinetextstyle(20)),
+                  Text(
+                    "About this place",
+                    style: AppWidget.headlinetextstyle(20),
+                  ),
                   const SizedBox(height: 10),
                   Text(
                     widget.desc.isNotEmpty
                         ? widget.desc
-                        : "No description available for this hotel.",
+                        : "No description available.",
                     style: AppWidget.headlinetextstyle(14),
                   ),
                 ],
               ),
             ),
-
             const SizedBox(height: 20),
-
-            
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
@@ -278,44 +424,45 @@ class _DetalisPageState extends State<DetalisPage> {
                       color: Colors.grey.withOpacity(0.15),
                       blurRadius: 8,
                       spreadRadius: 2,
-                    )
+                    ),
                   ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // price
                     if (_calculateNights() > 0)
                       Text(
-                        "\$${_calculateTotalPrice().toStringAsFixed(0)} for ${_calculateNights()} ${_calculateNights() == 1 ? 'night' : 'nights'}",
+                        "\$${_calculateTotalPrice().toStringAsFixed(0)} for ${_calculateNights()} night(s)",
                         style: AppWidget.headlinetextstyle(18),
                       )
                     else
                       Text(
-                        "Select dates to see total price",
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey[600],
-                        ),
+                        "Select dates to see price",
+                        style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                       ),
                     const SizedBox(height: 20),
-
-                    // Check-in
-                    Text("Check-in Date",
-                        style: AppWidget.headlinetextstyle(16)),
+                    Text(
+                      "Check-in Date",
+                      style: AppWidget.headlinetextstyle(16),
+                    ),
                     const SizedBox(height: 8),
                     GestureDetector(
                       onTap: _selectCheckInDate,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 12),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey.shade400, width: 1),
+                          border: Border.all(
+                            color: Colors.grey.shade400,
+                            width: 1,
+                          ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.calendar_month, color: Colors.blue),
+                            const Icon(
+                              Icons.calendar_month,
+                              color: Colors.blue,
+                            ),
                             const SizedBox(width: 10),
                             Text(
                               _formatDate(checkInDate),
@@ -326,31 +473,34 @@ class _DetalisPageState extends State<DetalisPage> {
                       ),
                     ),
                     const SizedBox(height: 20),
-
-                    // Check-out
-                    Text("Check-out Date",
-                        style: AppWidget.headlinetextstyle(16)),
+                    Text(
+                      "Check-out Date",
+                      style: AppWidget.headlinetextstyle(16),
+                    ),
                     const SizedBox(height: 8),
                     GestureDetector(
                       onTap: checkInDate == null
-                          ? () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Please select check-in date first"),
-                                ),
-                              );
-                            }
+                          ? () => ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Select check-in first"),
+                              ),
+                            )
                           : _selectCheckOutDate,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 12),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.grey.shade400, width: 1),
+                          border: Border.all(
+                            color: Colors.grey.shade400,
+                            width: 1,
+                          ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.calendar_month, color: Colors.blue),
+                            const Icon(
+                              Icons.calendar_month,
+                              color: Colors.blue,
+                            ),
                             const SizedBox(width: 10),
                             Text(
                               _formatDate(checkOutDate),
@@ -360,32 +510,7 @@ class _DetalisPageState extends State<DetalisPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
-
-                    // guests
-                    Text("Number of Guests",
-                        style: AppWidget.headlinetextstyle(16)),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border:
-                            Border.all(color: Colors.grey.shade400, width: 1),
-                      ),
-                      child: TextField(
-                        controller: guestController,
-                        decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          hintText: "1",
-                        ),
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-
                     const SizedBox(height: 25),
-
-                    // Book now button
                     SizedBox(
                       width: double.infinity,
                       height: 50,
@@ -396,45 +521,24 @@ class _DetalisPageState extends State<DetalisPage> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        onPressed: () {
-                          if (checkInDate == null || checkOutDate == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Please select check-in and check-out dates"),
-                                backgroundColor: Colors.red,
+                        onPressed: isBooking ? null : _handleBooking,
+                        child: isBooking
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : const Text(
+                                "Book Now",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                ),
                               ),
-                            );
-                            return;
-                          }
-                          if (_calculateNights() <= 0) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Check-out date must be after check-in date"),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                "Booking confirmed for ${widget.name}! Total: \$${_calculateTotalPrice().toStringAsFixed(0)}",
-                              ),
-                              backgroundColor: Colors.green,
-                            ),
-                          );
-                        },
-                        child: const Text(
-                          "Book Now",
-                          style: TextStyle(color: Colors.white, fontSize: 17),
-                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-
             const SizedBox(height: 25),
           ],
         ),

@@ -105,7 +105,7 @@ class _HotelDetailState extends State<HotelDetail> {
                   children: [
                     const SizedBox(height: 30.0),
                       selectedImage != null
-                          ? Container(
+                          ? SizedBox(
                               height: 200,
                               width: 200,
                               child: ClipRRect(

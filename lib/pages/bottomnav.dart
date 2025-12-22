@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_project/pages/home.dart';
-import 'package:flutter_project/pages/login.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_project/helpers/sharedpreference_helper.dart';
 import 'package:flutter_project/pages/profile.dart';
 import 'package:flutter_project/pages/search.dart';
 

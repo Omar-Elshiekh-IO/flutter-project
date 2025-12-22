@@ -32,5 +32,12 @@ class AppWidget {
       fontWeight: FontWeight.w500,
     );
   }
-  
+
+  static TextStyle lighttextstyle() {
+    return const TextStyle(
+      color: Colors.grey,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+    );
+  }
 }

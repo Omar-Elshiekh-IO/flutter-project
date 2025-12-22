@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'signup.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'bottomnav.dart';
-import '../helpers/sharedpreference_helper.dart';
-import '../services/database.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
